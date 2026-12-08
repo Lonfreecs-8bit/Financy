@@ -26,6 +26,8 @@ export const app = $state({
   recurrings: [],
   plans: [],
   goals: [],
+  installments: [],
+  trials: [],
   backgrounds: [],
   quietDays: [],
   settings: { ...DEFAULT_SETTINGS },

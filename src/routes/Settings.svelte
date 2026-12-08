@@ -137,7 +137,7 @@
 
 <section class="card stack">
   <h2>Raccourcis clavier</h2>
-  <p class="muted" style="margin:0"><b>N</b> nouvelle dépense · <b>R</b> revenu · <b>A</b> activité · <b>1–4</b> sections · <b>D</b> mode discret · <b>Échap</b> fermer</p>
+  <p class="muted" style="margin:0"><b>N</b> nouvelle dépense · <b>R</b> revenu · <b>A</b> activité · <b>1–5</b> sections · <b>D</b> mode discret · <b>Échap</b> fermer</p>
   <button class="btn danger small" style="align-self:flex-start" onclick={reset}>Effacer toutes les données</button>
   <small class="muted">Financy · hors-ligne · aucune donnée ne quitte ton appareil.</small>
 </section>

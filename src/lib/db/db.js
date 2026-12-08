@@ -1,7 +1,7 @@
 import { openDB } from 'idb';
 
-export const SCHEMA_VERSION = 1;
-export const STORES = ['transactions', 'categories', 'recurrings', 'plans', 'goals', 'backgrounds'];
+export const SCHEMA_VERSION = 2;
+export const STORES = ['transactions', 'categories', 'recurrings', 'plans', 'goals', 'backgrounds', 'installments', 'trials'];
 
 let dbp;
 export function db() {

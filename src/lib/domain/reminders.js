@@ -1,9 +1,19 @@
 import { addDays, daysInclusive, relDay } from './dates.js';
 import { euros } from './money.js';
 import { goalProgress } from './savings.js';
+import { trialEnd } from './commitments.js';
 
-export function computeReminders({ budget, plans, goals, transactions, settings }, date) {
+export function computeReminders({ budget, plans, goals, transactions, settings, trials = [] }, date) {
   const out = [];
+  for (const t of trials) {
+    if (t.status !== 'active') continue;
+    const end = trialEnd(t);
+    const left = daysInclusive(date, end) - 1;
+    if (left <= 2) out.push({ kind: 'trial', tone: 'alert', item: t, text: left < 0 ? `Essai ${t.label} terminé : garde-le ou note-le résilié` : `Essai ${t.label} : prélèvement de ${euros(t.price)} ${relDay(end, date)}, résilie avant si besoin` });
+  }
+  for (const e of budget.installments || []) {
+    if (e.date > date && e.date <= addDays(date, 3)) out.push({ kind: 'inst', tone: 'info', item: e, text: `${e.plan.label} : échéance ${e.index + 1}/${e.plan.count} ${relDay(e.date, date)} · ${euros(e.amount)}` });
+  }
   const soon = addDays(date, 3);
   for (const r of budget.recurrings) {
     if (!r.paid && r.date <= soon) {

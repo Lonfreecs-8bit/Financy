@@ -9,6 +9,9 @@
   import Savings from './routes/Savings.svelte';
   import History from './routes/History.svelte';
   import Settings from './routes/Settings.svelte';
+  import Commitments from './routes/Commitments.svelte';
+  import InstallmentForm from './lib/sheets/InstallmentForm.svelte';
+  import TrialForm from './lib/sheets/TrialForm.svelte';
   import Onboarding from './routes/Onboarding.svelte';
   import QuickAdd from './lib/sheets/QuickAdd.svelte';
   import EditTx from './lib/sheets/EditTx.svelte';
@@ -24,9 +27,10 @@
     { id: 'home', label: 'Accueil', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
     { id: 'calendar', label: 'Calendrier', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
     { id: 'savings', label: 'Épargne', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v10m-3-7.5c0-1 1.3-1.8 3-1.8s3 .8 3 1.8-1.3 1.7-3 1.7-3 .8-3 1.8 1.3 1.8 3 1.8 3-.8 3-1.8' },
+    { id: 'commitments', label: 'Engagements', icon: 'M4 7h16v12H4zM4 11h16M8 15h3' },
     { id: 'history', label: 'Historique', icon: 'M4 6h16M4 12h16M4 18h10' }
   ];
-  const ROUTES = { home: Home, calendar: Calendar, savings: Savings, history: History, settings: Settings };
+  const ROUTES = { home: Home, calendar: Calendar, savings: Savings, history: History, commitments: Commitments, settings: Settings };
   const Page = $derived(ROUTES[app.route] || Home);
   const close = () => (app.sheet = null);
 
@@ -49,7 +53,7 @@
     else if (k === 'r') { app.sheet = { kind: 'add', type: 'income' }; e.preventDefault(); }
     else if (k === 'a') { app.sheet = { kind: 'plan' }; e.preventDefault(); }
     else if (k === 'd') { setSettings({ discreetMode: !app.settings.discreetMode }); }
-    else if (['1', '2', '3', '4'].includes(k)) app.route = NAV[+k - 1].id;
+    else if (['1', '2', '3', '4', '5'].includes(k)) app.route = NAV[+k - 1].id;
   }
 </script>
 
@@ -107,6 +111,8 @@
     {:else if app.sheet.kind === 'category'}<CategoryForm id={app.sheet.id} {close} />
     {:else if app.sheet.kind === 'rule'}<RuleSuggest income={app.sheet.income} {close} />
     {:else if app.sheet.kind === 'balance'}<BalanceForm {close} />
+    {:else if app.sheet.kind === 'installment'}<InstallmentForm id={app.sheet.id} {close} />
+    {:else if app.sheet.kind === 'trial'}<TrialForm id={app.sheet.id} {close} />
     {/if}
   {/key}
 {/if}
@@ -132,7 +138,7 @@
     border: 1px solid var(--line-2); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
   }
   .brand, .add-side, .spacer, .ni.small { display: none; }
-  .ni { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 14px; border-radius: 999px; color: var(--text-3); font-size: 10.5px; font-weight: 600; transition: color 0.2s, background 0.2s; }
+  .ni { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 10px; border-radius: 999px; color: var(--text-3); font-size: 10.5px; font-weight: 600; transition: color 0.2s, background 0.2s; }
   .ni svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .ni.on { color: var(--text); background: rgba(255, 255, 255, 0.1); }
   .fab {

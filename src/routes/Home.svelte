@@ -16,6 +16,7 @@
 
   const upcoming = $derived([
     ...b.recurrings.filter((r) => !r.paid && r.date >= app.date).map((r) => ({ date: r.date, label: r.rec.label, amount: r.rec.amount, income: r.rec.type === 'income', r })),
+    ...b.installments.filter((e) => e.date > app.date).map((e) => ({ date: e.date, label: `${e.plan.label} ${e.index + 1}/${e.plan.count}`, amount: e.amount, inst: e })),
     ...app.plans.filter((p) => p.status === 'planned' && p.date >= app.date).map((p) => ({ date: p.date, label: p.title, amount: p.budget, plan: p }))
   ].sort((x, y) => x.date.localeCompare(y.date)).slice(0, 4));
 
@@ -29,6 +30,8 @@
     else if (r.kind === 'plan') app.sheet = { kind: 'plan', id: r.item.id };
     else if (r.kind === 'goal') app.sheet = { kind: 'add', type: 'saving' };
     else if (r.kind === 'backup') exportData();
+    else if (r.kind === 'trial') app.sheet = { kind: 'trial', id: r.item.id };
+    else if (r.kind === 'inst') app.sheet = { kind: 'installment', id: r.item.plan.id };
   }
   async function quiet() { await markQuietDay(); toast('Journée sans dépense notée 👌'); }
 </script>
@@ -55,7 +58,7 @@
   <div class="split">
     <div><span class="label">Revenus</span><Money cents={b.incomeReceived + b.pendingIncome} round /></div>
     <div><span class="label">Dépensé</span><Money cents={b.spent} round /></div>
-    <div><span class="label">À venir</span><Money cents={b.pendingBills + b.plannedReserve} round /></div>
+    <div><span class="label">À venir</span><Money cents={b.pendingBills + b.plannedReserve + b.instPending} round /></div>
     <div><span class="label">Épargne</span><Money cents={b.saved + b.ruleRemaining} round /></div>
   </div>
 </section>
@@ -76,7 +79,7 @@
     {#if upcoming.length}
       <ul class="list">
         {#each upcoming as u}
-          <li><button class="up" onclick={() => (u.plan ? (app.sheet = { kind: 'plan', id: u.plan.id }) : (app.sheet = { kind: 'add', type: u.r.rec.type, recurring: u.r }))}>
+          <li><button class="up" onclick={() => (u.inst ? (app.sheet = { kind: 'installment', id: u.inst.plan.id }) : u.plan ? (app.sheet = { kind: 'plan', id: u.plan.id }) : (app.sheet = { kind: 'add', type: u.r.rec.type, recurring: u.r }))}>
             <span class="when">{relDay(u.date, app.date)}</span><span class="what">{u.plan ? '◆ ' : ''}{u.label}</span>
             <Money cents={u.income ? u.amount : -u.amount} sign class={u.income ? 'mint' : ''} />
           </button></li>

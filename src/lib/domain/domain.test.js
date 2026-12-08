@@ -76,3 +76,16 @@ describe('fusion import', () => {
     expect(mergeData(a, b).transactions.map((t) => t.amount).sort()).toEqual([2, 3]);
   });
 });
+
+import { schedule } from './commitments.js';
+describe('paiement en plusieurs fois', () => {
+  it('4x mensuel, centimes sur la 1re', () => {
+    const s = schedule({ total: 10001, count: 4, firstDate: '2026-12-31' });
+    expect(s.map((e) => e.amount)).toEqual([2501, 2500, 2500, 2500]);
+    expect(s.map((e) => e.date)).toEqual(['2026-12-31', '2027-01-31', '2027-02-28', '2027-03-31']);
+  });
+  it('réservé dans le reste à vivre', () => {
+    const b = computeBudget({ transactions: [], installments: [{ id: 'i', total: 12000, count: 3, firstDate: '2026-12-01' }], settings: {} }, '2026-12-10');
+    expect(b.remaining).toBe(-4000);
+  });
+});

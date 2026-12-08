@@ -1,5 +1,6 @@
 import { parse, iso, clampDay, daysInclusive } from './dates.js';
 import { recurringStatus } from './recurrence.js';
+import { installmentsIn } from './commitments.js';
 
 /** Période budgétaire contenant `date`, selon le jour de début du mois. */
 export function periodFor(date, startDay = 1) {
@@ -31,7 +32,7 @@ const sum = (arr) => arr.reduce((s, x) => s + x, 0);
  * state: { transactions, recurrings, plans, settings }
  */
 export function computeBudget(state, date) {
-  const { transactions = [], recurrings = [], plans = [], settings = {} } = state;
+  const { transactions = [], recurrings = [], plans = [], installments = [], settings = {} } = state;
   const startDay = settings.monthStartDay || 1;
   const { start, end } = periodFor(date, startDay);
   const inP = transactions.filter((t) => t.date >= start && t.date <= end);
@@ -43,6 +44,11 @@ export function computeBudget(state, date) {
   const recs = recurringStatus(recurrings, inP, start, end);
   const pendingIncome = sum(recs.filter((r) => !r.paid && r.rec.type === 'income').map((r) => r.rec.amount));
   const pendingBills = sum(recs.filter((r) => !r.paid && r.rec.type === 'expense').map((r) => r.rec.amount));
+
+  // Paiements en plusieurs fois : échéances de la période (prélevées automatiquement).
+  const inst = installmentsIn(installments, start, end);
+  const instPaid = sum(inst.filter((e) => e.date <= date).map((e) => e.amount));
+  const instPending = sum(inst.filter((e) => e.date > date).map((e) => e.amount));
 
   // Activités prévues : réservent max(budget, dépenses liées) tant qu'elles ne sont pas faites.
   let plannedReserve = 0;
@@ -58,18 +64,19 @@ export function computeBudget(state, date) {
   const ruleRemaining = Math.max(0, ruleTarget - saved);
 
   const remaining =
-    incomeReceived + pendingIncome - spent - pendingBills - plannedReserve - saved - ruleRemaining;
+    incomeReceived + pendingIncome - spent - instPaid - instPending - pendingBills - plannedReserve - saved - ruleRemaining;
   const ref = date < start ? start : date > end ? end : date;
   const daysLeft = daysInclusive(ref, end);
   const perDay = daysLeft > 0 ? Math.floor(remaining / daysLeft) : remaining;
 
   const byCategory = {};
   for (const t of inP) if (t.type === 'expense') byCategory[t.categoryId] = (byCategory[t.categoryId] || 0) + t.amount;
+  for (const e of inst) if (e.date <= date) byCategory[e.plan.categoryId] = (byCategory[e.plan.categoryId] || 0) + e.amount;
 
   return {
     start, end, daysLeft, remaining, perDay,
-    incomeReceived, pendingIncome, spent, saved, pendingBills, plannedReserve,
-    ruleTarget, ruleRemaining, recurrings: recs, byCategory
+    incomeReceived, pendingIncome, spent: spent + instPaid, instPending, saved, pendingBills, plannedReserve,
+    ruleTarget, ruleRemaining, recurrings: recs, installments: inst, byCategory
   };
 }
 

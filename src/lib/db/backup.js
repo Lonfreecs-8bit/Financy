@@ -1,6 +1,6 @@
 import { SCHEMA_VERSION } from './db.js';
 
-export const DATA_STORES = ['transactions', 'categories', 'recurrings', 'plans', 'goals'];
+export const DATA_STORES = ['transactions', 'categories', 'recurrings', 'plans', 'goals', 'installments', 'trials'];
 
 /** Fusion par id : le plus récent updatedAt gagne. */
 export function mergeData(current, incoming) {
